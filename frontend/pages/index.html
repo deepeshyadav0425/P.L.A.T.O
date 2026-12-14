@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#C4552D" />
+  <title>P.L.A.T.O — Personal Learning &amp; Academic Tutor Online</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/pwa/icon.svg" />
+
+  <!-- Editorial & Monospace Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+
+  <!-- Modular Scholarium Stylesheets -->
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/layout.css" />
+  <link rel="stylesheet" href="/styles/components.css?v=16" />
+  <link rel="stylesheet" href="/styles/animations.css" />
+  <link rel="stylesheet" href="/styles/print.css" media="print" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="toggleLeftBtn" class="btn btn-ghost btn-icon" data-tooltip="Toggle Library Sidebar" aria-label="Toggle Library Sidebar">
+          <i data-lucide="panel-left"></i>
+        </button>
+        <a href="/" class="brand-mark" data-tooltip="Personal Learning &amp; Academic Tutor Online">
+          <img class="brand-emblem-img" src="/logos/logo-1-column-book.jpg" alt="P.L.A.T.O Logo" />
+          <span>P.L.A.T.O</span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/" class="nav-link active" data-tooltip="Workspace"><i data-lucide="message-square-text"></i><span class="nav-label">Workspace</span></a>
+        <a href="/study.html" class="nav-link" data-tooltip="Flashcards &amp; Quiz"><i data-lucide="layers"></i><span class="nav-label">Flashcards &amp; Quiz</span></a>
+        <a href="/vault.html" class="nav-link" data-tooltip="Knowledge Vault"><i data-lucide="bookmark-check"></i><span class="nav-label">Vault</span></a>
+        <a href="/auth.html" class="nav-link" id="authNavLink" data-tooltip="Student Account"><i data-lucide="user-round"></i><span class="nav-label" id="authNavLabel">Account</span></a>
+      </nav>
+
+      <div class="topbar-right">
+        <button id="exportMdBtn" class="btn btn-sm" data-tooltip="Export Conversation as Markdown (.md)">
+          <i data-lucide="download"></i><span class="nav-label">Export .md</span>
+        </button>
+        <button id="printPdfBtn" class="btn btn-sm" data-tooltip="Print or Save Chat as PDF">
+          <i data-lucide="printer"></i><span class="nav-label">PDF</span>
+        </button>
+        <button id="openSettingsBtn" class="btn btn-ghost btn-icon" data-tooltip="Free AI Keys &amp; Settings" aria-label="Settings">
+          <i data-lucide="sliders-horizontal"></i>
+        </button>
+        <button id="themeToggleBtn" class="btn btn-ghost btn-icon" data-tooltip="Switch to Late-Night Dark Mode" aria-label="Toggle Theme">
+          <i data-lucide="moon" id="themeIcon"></i>
+        </button>
+        <button id="toggleRightBtn" class="btn btn-ghost btn-icon" data-tooltip="Toggle Study Context &amp; Citations" aria-label="Toggle Context Drawer">
+          <i data-lucide="panel-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Library & History Rail -->
+    <aside class="rail-left" aria-label="Library and History">
+      <div class="rail-section">
+        <button id="newChatBtn" class="btn btn-primary" style="width: 100%;">
+          <i data-lucide="plus"></i> New Study Session
+        </button>
+        <div style="margin-top: 10px;">
+          <input id="historySearchInput" class="input-field" type="search" placeholder="Search chats or subjects..." />
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-heading">
+          <span>Conversations</span>
+          <span id="convCountBadge" class="badge">0</span>
+        </div>
+        <div id="conversationList" class="rail-list"></div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-heading">
+          <span>Study Documents (RAG)</span>
+          <button id="triggerUploadBtn" class="btn btn-sm btn-forest">+ Upload</button>
+        </div>
+        <input id="docFileInput" type="file" accept=".pdf,.txt,.md,.csv" hidden />
+        <div style="margin-bottom: 8px;">
+          <input id="docSubjectInput" class="input-field" type="text" placeholder="Subject tag (e.g. DBMS, Physics)" value="General" />
+        </div>
+        <div id="documentList" class="rail-list"></div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-heading">
+          <span>Focus Pomodoro</span>
+          <span id="pomoDisplay" class="badge badge-ochre">25:00</span>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button id="pomoToggleBtn" class="btn btn-sm" style="flex: 1;">Start Focus</button>
+          <button id="pomoResetBtn" class="btn btn-sm btn-ghost">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Central Reading & Chat Column -->
+    <main class="chat-stage">
+      <div id="chatScroll" class="chat-scroll">
+        <div id="chatColumn" class="chat-column">
+          <!-- Welcome Empty State (replaced dynamically once conversation loads) -->
+          <section id="welcomeCard" class="welcome-card animate-rise">
+            <span class="badge badge-ochre acronym-badge" style="margin-bottom: 10px;"><span><span class="acronym-initial">P</span>ersonal</span><span><span class="acronym-initial">L</span>earning</span><span>&amp;</span><span><span class="acronym-initial">A</span>cademic</span><span><span class="acronym-initial">T</span>utor</span><span><span class="acronym-initial">O</span>nline</span></span>
+            <h1 class="welcome-title">Every subject. Zero guesswork. Answers built for your exams.</h1>
+            <p class="welcome-lead">
+              Switch between Quick Answers, 10-Mark Exam Structures, Socratic Tutoring, or Runnable Code.
+              Upload your PDFs/notes for citation-grounded answers, or scan textbook photos offline.
+            </p>
+            <div class="starter-grid">
+              <button class="starter-btn" data-mode="exam" data-prompt="Explain BCNF vs 3NF normalization with a clear example and comparison table in a 10-mark exam format.">
+                <strong>University Exam Prep</strong>
+                <span>BCNF vs 3NF with example &amp; comparison table</span>
+              </button>
+              <button class="starter-btn" data-mode="code" data-prompt="Write a Python implementation of Dijkstra's shortest path algorithm with sample graph input and complexity analysis.">
+                <strong>Runnable Code + Complexity</strong>
+                <span>Dijkstra's algorithm in Python (run in browser)</span>
+              </button>
+              <button class="starter-btn" data-mode="tutor" data-prompt="Teach me Bayes' Theorem step-by-step like a tutor using an intuitive medical test example.">
+                <strong>Step-by-Step Socratic Tutor</strong>
+                <span>Bayes' Theorem with intuition &amp; check question</span>
+              </button>
+              <button class="starter-btn" data-mode="deep" data-web="true" data-prompt="Summarize recent arXiv research trends on Retrieval-Augmented Generation hallucination reduction with citations.">
+                <strong>Live Web &amp; arXiv Research</strong>
+                <span>Search scholarly papers with clickable citations</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Bottom Composer -->
+      <div class="composer-shell">
+        <div class="composer-inner">
+          <div class="mode-bar">
+            <div class="mode-pills" id="modePills" role="tablist" aria-label="Answer Style">
+              <div class="mode-pill-indicator" id="modePillIndicator"></div>
+              <button class="mode-pill" data-mode="direct" type="button">Direct</button>
+              <button class="mode-pill active" data-mode="deep" type="button">Deep Dive</button>
+              <button class="mode-pill" data-mode="exam" type="button">Exam-Ready</button>
+              <button class="mode-pill" data-mode="tutor" type="button">Tutor</button>
+              <button class="mode-pill" data-mode="code" type="button">Code</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input id="chatSubjectInput" class="input-field" style="width: 135px; padding: 4px 8px; font-size: 0.78rem;" type="text" value="General" title="Subject Tag" placeholder="Subject" />
+            </div>
+          </div>
+
+          <div class="composer-box">
+            <div id="attachmentPreview" style="display: none; margin-bottom: 8px;"></div>
+            <textarea id="chatInput" class="composer-textarea" rows="2" placeholder="Ask any question across STEM, humanities, coding, or your uploaded PDFs... (Shift+Enter for new line)"></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-toggles">
+                <button id="webToggleBtn" class="toggle-chip" type="button" data-tooltip="Live DuckDuckGo + Wikipedia + arXiv Search">
+                  <i data-lucide="globe"></i> Web Search
+                </button>
+                <button id="strictPdfBtn" class="toggle-chip" type="button" data-tooltip="Answer Strictly from Uploaded PDFs Only">
+                  <i data-lucide="shield-check"></i> Strict PDF-Only
+                </button>
+                <button id="voiceInputBtn" class="toggle-chip" type="button" data-tooltip="Ask Question Using Microphone">
+                  <i data-lucide="mic"></i> Voice
+                </button>
+                <button id="ocrUploadBtn" class="toggle-chip" type="button" data-tooltip="Scan Textbook or Handwritten Photo (OCR)">
+                  <i data-lucide="scan-text"></i> Scan Image
+                </button>
+                <input id="ocrFileInput" type="file" accept="image/*" hidden />
+              </div>
+
+              <button id="sendBtn" class="btn btn-primary" type="button" data-tooltip="Send Question (Enter)">
+                <i data-lucide="send-horizontal"></i> Send
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Study Context Drawer -->
+    <aside class="rail-right" aria-label="Study Context and Citations">
+      <div class="rail-section">
+        <div class="rail-heading">
+          <span>Active Citations &amp; Grounding</span>
+          <span id="citationCountBadge" class="badge badge-ochre">0</span>
+        </div>
+        <div id="citationsList">
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+            Citations from uploaded PDFs, Wikipedia, arXiv, and live web search will appear here. Click any `[1]` badge to inspect.
+          </p>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-heading">
+          <span>Instant Study Actions</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button id="genFlashcardsBtn" class="btn btn-sm" type="button">
+            <i data-lucide="layers"></i> Generate Flashcards from Chat
+          </button>
+          <button id="openSandboxBtn" class="btn btn-sm" type="button">
+            <i data-lucide="terminal"></i> Open Python / Web Sandbox
+          </button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-heading">
+          <span>System Provider Status</span>
+        </div>
+        <div id="providerStatusBox" style="font-size: 0.8rem; color: var(--text-secondary);">
+          Checking free AI backends...
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="mobileBackdrop" class="mobile-backdrop"></div>
+
+  <!-- Settings Modal (Free API Keys & Live Backend URL) -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title">AI Providers &amp; Free Key Settings</h2>
+        <button class="btn btn-ghost btn-icon close-modal-btn" data-modal="settingsModal" data-tooltip="Close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0;">
+        Keys entered here stay in your browser's localStorage and override server `.env` cleanly—ideal for live cloud examiner demos.
+      </p>
+      <div style="display: grid; gap: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Preferred Provider</label>
+          <select id="prefProviderSelect" class="select-field">
+            <option value="auto">Auto (Groq &rarr; Gemini &rarr; Local Ollama)</option>
+            <option value="groq">Groq Free Tier (Ultra-Fast OSS)</option>
+            <option value="gemini">Google Gemini Free Tier</option>
+            <option value="ollama">Ollama (100% Offline Local)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Groq API Key (Free at console.groq.com)</label>
+          <input id="groqKeyInput" class="input-field" type="password" placeholder="gsk_..." />
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Gemini API Key (Free at aistudio.google.com)</label>
+          <input id="geminiKeyInput" class="input-field" type="password" placeholder="AIza..." />
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Backend API URL (leave blank if served on same origin)</label>
+          <input id="apiBaseInput" class="input-field" type="url" placeholder="https://your-space.hf.space" />
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Access Passcode (if live server requires one)</label>
+          <input id="accessCodeInput" class="input-field" type="password" placeholder="e.g. PROJECT2026" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button id="saveSettingsBtn" class="btn btn-primary" type="button">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Browser Code Sandbox Modal (Pyodide + HTML Iframe) -->
+  <div id="sandboxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sandboxModalTitle">
+    <div class="modal-panel" style="width: min(820px, 100%);">
+      <div class="modal-header">
+        <h2 id="sandboxModalTitle" class="modal-title">In-Browser Code Sandbox ($0 WebAssembly)</h2>
+        <button class="btn btn-ghost btn-icon close-modal-btn" data-modal="sandboxModal" data-tooltip="Close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div style="display: flex; gap: 8px; margin-bottom: 10px; align-items: center;">
+        <select id="sandboxLangSelect" class="select-field" style="width: 180px;">
+          <option value="python">Python (Pyodide WASM)</option>
+          <option value="html">HTML / CSS / JS Preview</option>
+        </select>
+        <button id="runSandboxBtn" class="btn btn-forest" type="button"><i data-lucide="play"></i> Run Code</button>
+      </div>
+      <textarea id="sandboxEditor" class="textarea-field" rows="9" style="font-family: var(--font-mono); font-size: 0.84rem;">print("Hello from P.L.A.T.O In-Browser Python!")
+for i in range(1, 6):
+    print(f"Square of {i} = {i*i}")</textarea>
+      <div style="margin-top: 12px;">
+        <div class="rail-heading"><span>Execution Output</span></div>
+        <pre id="sandboxOutput" class="sandbox-output">Click "Run Code" to execute safely in your browser.</pre>
+        <iframe id="sandboxIframe" class="sandbox-iframe" sandbox="allow-scripts" style="display: none;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Chunks Inspector Modal (RAG Transparency) -->
+  <div id="docChunksModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="docChunksTitle">
+    <div class="modal-panel" style="width: min(760px, 100%);">
+      <div class="modal-header">
+        <div>
+          <h2 id="docChunksTitle" class="modal-title">Indexed Document Chunks</h2>
+          <div id="docChunksMeta" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;"></div>
+        </div>
+        <button class="btn btn-ghost btn-icon close-modal-btn" data-modal="docChunksModal" data-tooltip="Close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div id="docChunksList" style="display: grid; gap: 10px;"></div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Free Open-Source Libraries (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+
+  <!-- Modular Scholarium ES Modules -->
+  <script type="module" src="/scripts/chat-controller.js"></script>
+</body>
+</html>

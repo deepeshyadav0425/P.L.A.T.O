@@ -1,0 +1,16 @@
+{
+  "name": "P.L.A.T.O — Personal Learning & Academic Tutor Online",
+  "short_name": "P.L.A.T.O",
+  "description": "Tactile Editorial AI Chatbot for Students with Hybrid RAG, Free Live Search & SM-2 Flashcards",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F4EE",
+  "theme_color": "#C4552D",
+  "icons": [
+    {
+      "src": "/pwa/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

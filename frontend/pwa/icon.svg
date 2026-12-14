@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="22" fill="#F7F4EE"/>
+  <!-- Classical Column -->
+  <rect x="26" y="24" width="32" height="7" rx="1.5" fill="#1C1B18"/>
+  <rect x="30" y="33" width="24" height="62" fill="#1C1B18"/>
+  <rect x="34" y="37" width="3.5" height="54" fill="#F7F4EE"/>
+  <rect x="40.5" y="37" width="3.5" height="54" fill="#F7F4EE"/>
+  <rect x="47" y="37" width="3.5" height="54" fill="#F7F4EE"/>
+  <rect x="26" y="97" width="32" height="7" rx="1.5" fill="#1C1B18"/>
+  <!-- Open Book Forming P Bowl -->
+  <path d="M58 28 C76 26 92 28 96 32 L96 72 C84 68 70 70 58 84 Z" fill="#C4552D"/>
+  <path d="M62 76 C74 70 88 71 98 75 L98 81 C86 77 72 78 58 92 Z" fill="#C4552D"/>
+  <!-- Ochre Bookmark -->
+  <path d="M68 27 L77 27 L77 45 L72.5 41 L68 45 Z" fill="#D99B26"/>
+</svg>

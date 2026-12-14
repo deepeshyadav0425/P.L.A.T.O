@@ -1,0 +1,44 @@
+/* Print / 1-Click PDF Export Stylesheet */
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body,
+  .app-shell,
+  .chat-stage {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .topbar,
+  .rail-left,
+  .rail-right,
+  .composer-shell,
+  .message-actions,
+  .message-footer,
+  .modal-backdrop,
+  .toast-banner {
+    display: none !important;
+  }
+
+  .chat-scroll {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .chat-column {
+    max-width: 100% !important;
+  }
+
+  .message-assistant,
+  .message-user {
+    box-shadow: none !important;
+    border-color: #CCCCCC !important;
+    break-inside: avoid;
+  }
+}

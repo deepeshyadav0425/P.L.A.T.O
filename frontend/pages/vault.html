@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Vault — P.L.A.T.O</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/pwa/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/layout.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <link rel="stylesheet" href="/styles/animations.css" />
+  <link rel="stylesheet" href="/styles/print.css" media="print" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/" class="brand-mark" data-tooltip="Personal Learning &amp; Academic Tutor Online"><img class="brand-emblem-img" src="/logos/logo-1-column-book.jpg" alt="P.L.A.T.O Logo" /><span>P.L.A.T.O</span></a>
+      </div>
+      <nav class="nav-links">
+        <a href="/" class="nav-link" data-tooltip="Workspace"><i data-lucide="message-square-text"></i><span class="nav-label">Workspace</span></a>
+        <a href="/study.html" class="nav-link" data-tooltip="Flashcards &amp; Quiz"><i data-lucide="layers"></i><span class="nav-label">Flashcards &amp; Quiz</span></a>
+        <a href="/vault.html" class="nav-link active" data-tooltip="Knowledge Vault"><i data-lucide="bookmark-check"></i><span class="nav-label">Vault</span></a>
+        <a href="/auth.html" class="nav-link" data-tooltip="Student Account"><i data-lucide="user-round"></i><span class="nav-label">Account</span></a>
+      </nav>
+      <div class="topbar-right">
+        <button id="printVaultBtn" class="btn btn-sm" data-tooltip="Print or Save Vault as PDF"><i data-lucide="printer"></i> Print / PDF</button>
+        <button id="themeToggleBtn" class="btn btn-ghost btn-icon" data-tooltip="Switch Theme" aria-label="Toggle Theme"><i data-lucide="moon" id="themeIcon"></i></button>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Saved Knowledge Vault</h1>
+          <p class="page-subtitle">Your curated exam summaries, derivations, and subject cheat-sheets.</p>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input id="vaultSearchInput" class="input-field" style="width: 240px;" type="search" placeholder="Filter by subject or keyword..." />
+        </div>
+      </div>
+
+      <div id="vaultGrid" class="grid-cards"></div>
+    </main>
+  </div>
+
+  <div id="toastBanner" class="toast-banner" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script type="module" src="/scripts/vault-controller.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholar Account — P.L.A.T.O</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/pwa/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/layout.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <link rel="stylesheet" href="/styles/animations.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/" class="brand-mark" data-tooltip="Personal Learning &amp; Academic Tutor Online"><img class="brand-emblem-img" src="/logos/logo-1-column-book.jpg" alt="P.L.A.T.O Logo" /><span>P.L.A.T.O</span></a>
+      </div>
+      <nav class="nav-links">
+        <a href="/" class="nav-link" data-tooltip="Workspace"><i data-lucide="message-square-text"></i><span class="nav-label">Workspace</span></a>
+        <a href="/study.html" class="nav-link" data-tooltip="Flashcards &amp; Quiz"><i data-lucide="layers"></i><span class="nav-label">Flashcards &amp; Quiz</span></a>
+        <a href="/vault.html" class="nav-link" data-tooltip="Knowledge Vault"><i data-lucide="bookmark-check"></i><span class="nav-label">Vault</span></a>
+        <a href="/auth.html" class="nav-link active" data-tooltip="Student Account"><i data-lucide="user-round"></i><span class="nav-label">Account</span></a>
+      </nav>
+      <div class="topbar-right">
+        <button id="themeToggleBtn" class="btn btn-ghost btn-icon" data-tooltip="Switch Theme" aria-label="Toggle Theme"><i data-lucide="moon" id="themeIcon"></i></button>
+      </div>
+    </header>
+
+    <main class="page-container" style="max-width: 520px;">
+      <section class="card animate-rise">
+        <h1 class="page-title" style="font-size: 1.65rem;">Student Account</h1>
+        <p class="page-subtitle" style="margin-bottom: 18px;">
+          Sign in to keep private notes, chats, and SM-2 flashcard decks—or continue as Demo Scholar.
+        </p>
+
+        <div id="currentUserBox" class="badge badge-forest" style="margin-bottom: 16px;">Checking session...</div>
+
+        <form id="loginForm" style="display: grid; gap: 10px; margin-bottom: 18px;">
+          <div class="rail-heading"><span>Sign In</span></div>
+          <input id="loginEmail" class="input-field" type="email" required placeholder="student@university.edu" />
+          <input id="loginPassword" class="input-field" type="password" required placeholder="Password" />
+          <button class="btn btn-primary" type="submit">Sign In</button>
+        </form>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;" />
+
+        <form id="registerForm" style="display: grid; gap: 10px;">
+          <div class="rail-heading"><span>Create New Scholar Account</span></div>
+          <input id="regName" class="input-field" type="text" required placeholder="Full Name" />
+          <input id="regEmail" class="input-field" type="email" required placeholder="Email Address" />
+          <input id="regPassword" class="input-field" type="password" minlength="6" required placeholder="Password (min 6 chars)" />
+          <button class="btn btn-forest" type="submit">Create Account</button>
+        </form>
+
+        <div style="margin-top: 16px; display: flex; justify-content: space-between; gap: 8px;">
+          <button id="useDemoBtn" class="btn btn-sm" type="button">Switch to Demo Scholar</button>
+          <a href="/" class="btn btn-sm btn-ghost">Return to Workspace &rarr;</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastBanner" class="toast-banner" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script type="module" src="/scripts/auth-controller.js"></script>
+</body>
+</html>

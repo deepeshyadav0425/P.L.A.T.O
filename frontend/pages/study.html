@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Studio — P.L.A.T.O Flashcards &amp; Quizzes</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/pwa/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/layout.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <link rel="stylesheet" href="/styles/animations.css" />
+  <link rel="stylesheet" href="/styles/print.css" media="print" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/" class="brand-mark" data-tooltip="Personal Learning &amp; Academic Tutor Online"><img class="brand-emblem-img" src="/logos/logo-1-column-book.jpg" alt="P.L.A.T.O Logo" /><span>P.L.A.T.O</span></a>
+      </div>
+      <nav class="nav-links">
+        <a href="/" class="nav-link" data-tooltip="Workspace"><i data-lucide="message-square-text"></i><span class="nav-label">Workspace</span></a>
+        <a href="/study.html" class="nav-link active" data-tooltip="Flashcards &amp; Quiz"><i data-lucide="layers"></i><span class="nav-label">Flashcards &amp; Quiz</span></a>
+        <a href="/vault.html" class="nav-link" data-tooltip="Knowledge Vault"><i data-lucide="bookmark-check"></i><span class="nav-label">Vault</span></a>
+        <a href="/auth.html" class="nav-link" data-tooltip="Student Account"><i data-lucide="user-round"></i><span class="nav-label">Account</span></a>
+      </nav>
+      <div class="topbar-right">
+        <button id="exportAnkiBtn" class="btn btn-sm" data-tooltip="Export Flashcards for Anki (.csv)"><i data-lucide="download"></i> Anki .csv</button>
+        <button id="themeToggleBtn" class="btn btn-ghost btn-icon" data-tooltip="Switch Theme" aria-label="Toggle Theme"><i data-lucide="moon" id="themeIcon"></i></button>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Active Recall &amp; Quiz Studio</h1>
+          <p class="page-subtitle">Powered by the SM-2 Spaced Repetition Algorithm and your uploaded study notes.</p>
+        </div>
+        <span id="dueCountBadge" class="badge badge-ochre">0 Cards</span>
+      </div>
+
+      <div class="grid-two">
+        <!-- SM-2 Flashcard Reviewer -->
+        <section class="card">
+          <div class="rail-heading">
+            <span>SM-2 Flashcard Deck</span>
+            <span id="cardCounter" class="badge">0 / 0</span>
+          </div>
+          <div id="flashcardScene" class="flashcard-scene">
+            <div id="flashcardInner" class="flashcard-inner">
+              <div class="flashcard-face">
+                <span id="cardSubjectBadge" class="badge badge-forest" style="margin-bottom: 12px;">Subject</span>
+                <h3 id="cardFrontText" style="font-family: var(--font-serif); margin: 0;">Loading cards...</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 14px;">Click card to flip</p>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <span class="badge badge-ochre" style="margin-bottom: 10px;">Answer</span>
+                <p id="cardBackText" style="margin: 0; white-space: pre-line;"></p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px;">
+            <button class="btn btn-sm sm2-btn" data-q="1" type="button">Again (1)</button>
+            <button class="btn btn-sm sm2-btn" data-q="2" type="button">Hard (2)</button>
+            <button class="btn btn-sm sm2-btn btn-forest" data-q="3" type="button">Good (3)</button>
+            <button class="btn btn-sm sm2-btn btn-primary" data-q="4" type="button">Easy (4)</button>
+          </div>
+        </section>
+
+        <!-- AI Generator & Custom Card Creator -->
+        <section class="card">
+          <div class="rail-heading"><span>Generate Flashcards or MCQ Quiz</span></div>
+          <div style="display: grid; gap: 10px;">
+            <input id="genTopicInput" class="input-field" type="text" placeholder="Topic (e.g. Deadlocks, Normalization, Photosynthesis)" />
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <input id="genSubjectInput" class="input-field" type="text" value="Operating Systems" placeholder="Subject" />
+              <select id="genTypeSelect" class="select-field">
+                <option value="flashcards">Generate 5 Flashcards</option>
+                <option value="quiz">Generate 5-Question Quiz</option>
+              </select>
+            </div>
+            <button id="generateArtifactBtn" class="btn btn-primary" type="button">
+              <i data-lucide="wand-2"></i> Generate with Free AI + RAG
+            </button>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;" />
+
+          <div class="rail-heading"><span>Add Manual Flashcard</span></div>
+          <div style="display: grid; gap: 8px;">
+            <input id="manualFrontInput" class="input-field" type="text" placeholder="Question / Front" />
+            <input id="manualBackInput" class="input-field" type="text" placeholder="Answer / Back" />
+            <button id="addManualCardBtn" class="btn btn-sm" type="button">+ Save Flashcard</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Interactive Quiz Section -->
+      <section id="quizSection" class="card" style="margin-top: 20px; display: none;">
+        <div class="rail-heading">
+          <span>Practice MCQ Quiz</span>
+          <span id="quizScoreBadge" class="badge badge-forest">Score: 0 / 0</span>
+        </div>
+        <div id="quizContainer"></div>
+      </section>
+
+      <!-- Subject Study Analytics (Chart.js) -->
+      <section class="card" style="margin-top: 20px;">
+        <div class="rail-heading">
+          <span>Study Time by Subject (Focus Analytics)</span>
+          <button id="logSampleSessionBtn" class="btn btn-sm" type="button">+ Log 25m Session</button>
+        </div>
+        <div style="max-height: 260px;">
+          <canvas id="studyChartCanvas"></canvas>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastBanner" class="toast-banner" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script type="module" src="/scripts/study-tools.js"></script>
+</body>
+</html>
