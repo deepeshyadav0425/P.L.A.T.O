@@ -40,6 +40,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_no_cache_for_frontend(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path in ("/", "/sw.js") or path.endswith(".html") or path.startswith(("/scripts/", "/styles/")):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
 app.include_router(auth.router)
 app.include_router(chat.router)
 app.include_router(documents.router)

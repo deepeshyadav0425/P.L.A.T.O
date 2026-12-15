@@ -84,6 +84,11 @@
   border-color: var(--accent);
 }
 
+.masked-secret-input {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

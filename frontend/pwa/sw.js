@@ -1,4 +1,4 @@
-const CACHE_NAME = "scholarium-shell-v17";
+const CACHE_NAME = "scholarium-shell-v20";
 const SHELL_ASSETS = [
   "/",
   "/study.html",
@@ -6,7 +6,7 @@ const SHELL_ASSETS = [
   "/auth.html",
   "/styles/tokens.css",
   "/styles/layout.css",
-  "/styles/components.css?v=16",
+  "/styles/components.css?v=20",
   "/styles/animations.css",
   "/styles/print.css",
   "/scripts/config.js",
@@ -34,7 +34,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" })
       .then((resp) => {
         const clone = resp.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});

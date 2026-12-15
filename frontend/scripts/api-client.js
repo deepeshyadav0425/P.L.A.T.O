@@ -37,8 +37,8 @@ export function promptForPasscode() {
           <p style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0;">
             Server AI keys are protected. Enter the access passcode to unlock, or paste your own free Groq/Gemini key in Settings.
           </p>
-          <form id="passcodeGateForm" style="display: grid; gap: 10px;">
-            <input id="passcodeGateInput" class="input-field" type="password" placeholder="Enter access passcode..." required />
+          <form id="passcodeGateForm" autocomplete="off" style="display: grid; gap: 10px;">
+            <input id="passcodeGateInput" name="plato_access_passcode" class="input-field masked-secret-input" type="text" autocomplete="off" data-lpignore="true" readonly placeholder="Enter access passcode..." required />
             <div id="passcodeGateErr" style="font-size: 0.8rem; color: var(--danger); display: none;"></div>
             <div style="display: flex; justify-content: flex-end; gap: 8px;">
               <button type="button" class="btn btn-sm" id="passcodeCloseBtn">Cancel</button>
@@ -56,9 +56,16 @@ export function promptForPasscode() {
     const closeBtns = [modal.querySelector("#passcodeCancelBtn"), modal.querySelector("#passcodeCloseBtn")];
 
     input.value = "";
+    input.readOnly = true;
+    const unlockReadOnly = () => { input.readOnly = false; };
+    input.addEventListener("focus", unlockReadOnly, { once: true });
+    input.addEventListener("pointerdown", unlockReadOnly, { once: true });
     errEl.style.display = "none";
     modal.classList.add("open");
-    setTimeout(() => input.focus(), 50);
+    setTimeout(() => {
+      input.readOnly = false;
+      input.focus();
+    }, 60);
 
     const finish = (ok) => {
       modal.classList.remove("open");

@@ -19,7 +19,7 @@
   <!-- Modular Scholarium Stylesheets -->
   <link rel="stylesheet" href="/styles/tokens.css" />
   <link rel="stylesheet" href="/styles/layout.css" />
-  <link rel="stylesheet" href="/styles/components.css?v=16" />
+  <link rel="stylesheet" href="/styles/components.css?v=20" />
   <link rel="stylesheet" href="/styles/animations.css" />
   <link rel="stylesheet" href="/styles/print.css" media="print" />
 </head>
@@ -249,19 +249,19 @@
         </div>
         <div>
           <label style="font-size: 0.8rem; font-weight: 600;">Groq API Key (Free at console.groq.com)</label>
-          <input id="groqKeyInput" class="input-field" type="password" placeholder="gsk_..." />
+          <input id="groqKeyInput" name="plato_groq_key" class="input-field masked-secret-input" type="text" autocomplete="off" data-lpignore="true" readonly placeholder="gsk_..." />
         </div>
         <div>
           <label style="font-size: 0.8rem; font-weight: 600;">Gemini API Key (Free at aistudio.google.com)</label>
-          <input id="geminiKeyInput" class="input-field" type="password" placeholder="AIza..." />
+          <input id="geminiKeyInput" name="plato_gemini_key" class="input-field masked-secret-input" type="text" autocomplete="off" data-lpignore="true" readonly placeholder="AIza..." />
         </div>
         <div>
           <label style="font-size: 0.8rem; font-weight: 600;">Backend API URL (leave blank if served on same origin)</label>
-          <input id="apiBaseInput" class="input-field" type="url" placeholder="https://your-space.hf.space" />
+          <input id="apiBaseInput" class="input-field" type="url" autocomplete="off" placeholder="https://your-space.hf.space" />
         </div>
         <div>
           <label style="font-size: 0.8rem; font-weight: 600;">Access Passcode (if live server requires one)</label>
-          <input id="accessCodeInput" class="input-field" type="password" placeholder="Enter access passcode..." />
+          <input id="accessCodeInput" name="plato_access_code" class="input-field masked-secret-input" type="text" autocomplete="off" data-lpignore="true" readonly placeholder="Enter access passcode..." />
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
           <button id="saveSettingsBtn" class="btn btn-primary" type="button">Save Settings</button>
@@ -323,6 +323,6 @@ for i in range(1, 6):
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 
   <!-- Modular Scholarium ES Modules -->
-  <script type="module" src="/scripts/chat-controller.js"></script>
+  <script type="module" src="/scripts/chat-controller.js?v=20"></script>
 </body>
 </html>

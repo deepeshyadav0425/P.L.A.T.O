@@ -19,7 +19,7 @@ export function getSettings() {
     groqKey: localStorage.getItem(STORAGE_KEYS.groqKey) || "",
     geminiKey: localStorage.getItem(STORAGE_KEYS.geminiKey) || "",
     provider: localStorage.getItem(STORAGE_KEYS.provider) || "auto",
-    accessCode: localStorage.getItem(STORAGE_KEYS.accessCode) || "",
+    accessCode: sessionStorage.getItem(STORAGE_KEYS.accessCode) || "",
   };
 }
 
@@ -28,17 +28,25 @@ export function saveSettings({ apiBase, groqKey, geminiKey, provider, accessCode
   localStorage.setItem(STORAGE_KEYS.groqKey, (groqKey || "").trim());
   localStorage.setItem(STORAGE_KEYS.geminiKey, (geminiKey || "").trim());
   localStorage.setItem(STORAGE_KEYS.provider, provider || "auto");
-  if (typeof accessCode === "string") {
-    localStorage.setItem(STORAGE_KEYS.accessCode, accessCode.trim());
+  localStorage.removeItem(STORAGE_KEYS.accessCode);
+  if (typeof accessCode === "string" && accessCode.trim()) {
+    sessionStorage.setItem(STORAGE_KEYS.accessCode, accessCode.trim());
   }
 }
 
 export function getAccessCode() {
-  return localStorage.getItem(STORAGE_KEYS.accessCode) || "";
+  localStorage.removeItem(STORAGE_KEYS.accessCode);
+  return sessionStorage.getItem(STORAGE_KEYS.accessCode) || "";
 }
 
 export function setAccessCode(code) {
-  localStorage.setItem(STORAGE_KEYS.accessCode, (code || "").trim());
+  localStorage.removeItem(STORAGE_KEYS.accessCode);
+  const clean = (code || "").trim();
+  if (clean) {
+    sessionStorage.setItem(STORAGE_KEYS.accessCode, clean);
+  } else {
+    sessionStorage.removeItem(STORAGE_KEYS.accessCode);
+  }
 }
 
 export function getAuthToken() {

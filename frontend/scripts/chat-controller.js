@@ -549,6 +549,12 @@ async function checkProviderStatus() {
 
 function setupModalsAndSettings() {
   const settingsModal = document.getElementById("settingsModal");
+  document.querySelectorAll(".masked-secret-input").forEach((el) => {
+    const enableEdit = () => { el.readOnly = false; };
+    el.addEventListener("focus", enableEdit);
+    el.addEventListener("pointerdown", enableEdit);
+  });
+
   document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
     const cur = getSettings();
     document.getElementById("prefProviderSelect").value = cur.provider;
@@ -556,7 +562,13 @@ function setupModalsAndSettings() {
     document.getElementById("geminiKeyInput").value = cur.geminiKey;
     document.getElementById("apiBaseInput").value = cur.apiBase;
     const codeInput = document.getElementById("accessCodeInput");
-    if (codeInput) codeInput.value = cur.accessCode || "";
+    if (codeInput) {
+      codeInput.readOnly = true;
+      codeInput.value = "";
+      codeInput.placeholder = cur.accessCode
+        ? "Unlocked for this tab session (enter new to change)"
+        : "Enter access passcode...";
+    }
     settingsModal.classList.add("open");
   });
 
@@ -566,7 +578,7 @@ function setupModalsAndSettings() {
       groqKey: document.getElementById("groqKeyInput").value,
       geminiKey: document.getElementById("geminiKeyInput").value,
       apiBase: document.getElementById("apiBaseInput").value,
-      accessCode: document.getElementById("accessCodeInput")?.value || "",
+      accessCode: document.getElementById("accessCodeInput")?.value.trim() || "",
     });
     settingsModal.classList.remove("open");
     showToast("Settings saved locally");
