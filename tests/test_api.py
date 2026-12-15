@@ -230,7 +230,22 @@ class ScholariumE2ETests(unittest.TestCase):
             )
             self.assertEqual(allowed.status_code, 200)
 
-            # User supplying their own key bypasses server passcode AND never falls back to server keys
+            # Missing passcode on transcribe -> 403
+            denied_audio = requests.post(
+                f"{self.base_url}/api/chat/transcribe",
+                files={"file": ("voice.webm", b"dummy-audio", "audio/webm")},
+                timeout=5,
+            )
+            self.assertEqual(denied_audio.status_code, 403)
+
+            # Empty audio with valid passcode -> 400
+            empty_audio = requests.post(
+                f"{self.base_url}/api/chat/transcribe",
+                headers={"X-Access-Code": "TEST_CODE_123", "X-Groq-Key": "gsk_test"},
+                files={"file": ("voice.webm", b"", "audio/webm")},
+                timeout=5,
+            )
+            self.assertEqual(empty_audio.status_code, 400)
             own_key = requests.post(
                 f"{self.base_url}/api/chat/stream",
                 headers={"X-Groq-Key": "gsk_user_own_key"},

@@ -80,7 +80,7 @@ function populateAssistantFooter(card, text, citations, telemetry) {
   speakBtn.className = "btn btn-sm btn-ghost";
   speakBtn.setAttribute("data-tooltip", "Read Answer Aloud");
   speakBtn.innerHTML = `<i data-lucide="volume-2"></i> Listen`;
-  speakBtn.addEventListener("click", () => speakText(text));
+  speakBtn.addEventListener("click", () => speakText(text, speakBtn));
 
   const saveBtn = document.createElement("button");
   saveBtn.type = "button";

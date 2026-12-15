@@ -1,4 +1,4 @@
-const CACHE_NAME = "scholarium-shell-v20";
+const CACHE_NAME = "scholarium-shell-v21";
 const SHELL_ASSETS = [
   "/",
   "/study.html",

@@ -7,7 +7,8 @@ import time
 import uuid
 from typing import Any, AsyncIterator, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+import aiohttp
+from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -318,3 +319,50 @@ async def stream_chat(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+@router.post("/transcribe")
+async def transcribe_audio(
+    file: UploadFile = File(...),
+    _: dict = Depends(get_current_user),
+    x_groq_key: Optional[str] = Header(default=None),
+    x_gemini_key: Optional[str] = Header(default=None),
+    x_access_code: Optional[str] = Header(default=None),
+) -> dict:
+    """Transcribe recorded microphone audio via Groq's free whisper-large-v3-turbo."""
+    allow_server_keys = verify_demo_access(x_access_code, x_groq_key, x_gemini_key)
+    groq_key = (x_groq_key or "").strip() or (settings.groq_api_key if allow_server_keys else "")
+    if not groq_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Voice fallback transcription requires a Groq API key in .env or Settings.",
+        )
+
+    audio_bytes = await file.read()
+    if not audio_bytes:
+        raise HTTPException(status_code=400, detail="Recorded audio is empty.")
+    if len(audio_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Audio clip exceeds 10 MB limit.")
+
+    form = aiohttp.FormData()
+    form.add_field(
+        "file",
+        audio_bytes,
+        filename=file.filename or "voice.webm",
+        content_type=file.content_type or "audio/webm",
+    )
+    form.add_field("model", "whisper-large-v3-turbo")
+
+    timeout = aiohttp.ClientTimeout(total=30)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        async with session.post(
+            "https://api.groq.com/openai/v1/audio/transcriptions",
+            headers={"Authorization": f"Bearer {groq_key}"},
+            data=form,
+        ) as resp:
+            if resp.status >= 400:
+                err = await resp.text()
+                raise HTTPException(status_code=502, detail=f"Whisper transcription failed: {err[:220]}")
+            data = await resp.json()
+
+    return {"text": (data.get("text") or "").strip()}
