@@ -135,6 +135,19 @@ export async function apiJson(path, options = {}, _retried = false) {
   return resp.json();
 }
 
+export async function apiAudioBlob(path, payload, signal) {
+  const resp = await fetch(apiUrl(path), {
+    method: "POST",
+    headers: buildHeaders(),
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!resp.ok) {
+    throw new Error(`TTS request failed (${resp.status})`);
+  }
+  return resp.blob();
+}
+
 export async function streamChat(payload, handlers, _retried = false) {
   const { provider } = getSettings();
   const body = { ...payload, provider: payload.provider || provider };

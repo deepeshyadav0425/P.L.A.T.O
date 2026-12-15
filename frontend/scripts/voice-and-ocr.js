@@ -3,7 +3,7 @@
  * Browser Read-Aloud (speechSynthesis), and Client-Side OCR (Tesseract.js).
  */
 
-import { apiJson } from "./api-client.js";
+import { apiAudioBlob, apiJson } from "./api-client.js";
 import { refreshIcons, showToast } from "./config.js";
 
 function setMicLabel(micBtn, active, labelText = "Voice") {
@@ -170,66 +170,135 @@ export function setupVoiceInput(micBtn, targetInput) {
 }
 
 let activeSpeakBtn = null;
+let activeAudio = null;
+let activeAudioUrl = null;
+let activeTtsAbort = null;
 
-function resetSpeakBtn(btn) {
+function setSpeakBtnState(btn, isActive, label = "Listen") {
   if (!btn) return;
-  btn.innerHTML = `<i data-lucide="volume-2"></i> Listen`;
+  btn.innerHTML = `<i data-lucide="${isActive ? "square" : "volume-2"}"></i> ${label}`;
   refreshIcons();
 }
 
-export function speakText(text, btn = null) {
+function stopAllPlayback() {
+  if (activeTtsAbort) {
+    activeTtsAbort.abort();
+    activeTtsAbort = null;
+  }
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.src = "";
+    activeAudio = null;
+  }
+  if (activeAudioUrl) {
+    URL.revokeObjectURL(activeAudioUrl);
+    activeAudioUrl = null;
+  }
+  if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    window.speechSynthesis.cancel();
+  }
+  window.__platoActiveUtterance = null;
+  if (activeSpeakBtn) {
+    setSpeakBtnState(activeSpeakBtn, false, "Listen");
+    activeSpeakBtn = null;
+  }
+}
+
+function speakViaBrowserSynthesis(cleanText, btn) {
   if (!("speechSynthesis" in window)) {
-    showToast("Text-to-speech is not supported in this browser.");
+    setSpeakBtnState(btn, false, "Listen");
+    activeSpeakBtn = null;
+    showToast("Text-to-speech is unavailable offline in this browser.");
     return;
   }
 
-  if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-    window.speechSynthesis.cancel();
-    if (activeSpeakBtn) resetSpeakBtn(activeSpeakBtn);
-    const wasSame = activeSpeakBtn === btn;
-    activeSpeakBtn = null;
-    if (wasSame) {
-      showToast("Stopped reading aloud");
-      return;
-    }
-  }
-
   const voices = window.speechSynthesis.getVoices();
-  const clean = text.replace(/```[\s\S]*?```/g, " code block omitted ").replace(/[#*`$>]/g, " ").trim();
-  if (!clean) return;
-
-  const utter = new SpeechSynthesisUtterance(clean.slice(0, 2500));
+  const utter = new SpeechSynthesisUtterance(cleanText.slice(0, 600));
   utter.rate = 1.0;
   if (voices.length > 0) {
-    const enVoice = voices.find((v) => v.lang?.startsWith("en")) || voices[0];
-    utter.voice = enVoice;
+    const localEn = voices.find((v) => v.localService && v.lang?.startsWith("en"));
+    const anyEn = voices.find((v) => v.lang?.startsWith("en"));
+    utter.voice = localEn || anyEn || voices[0];
   }
-
-  activeSpeakBtn = btn;
-  if (btn) {
-    btn.innerHTML = `<i data-lucide="square"></i> Stop`;
-    refreshIcons();
-  }
+  window.__platoActiveUtterance = utter;
 
   utter.onend = () => {
+    window.__platoActiveUtterance = null;
     if (activeSpeakBtn === btn) {
-      resetSpeakBtn(btn);
+      setSpeakBtnState(btn, false, "Listen");
       activeSpeakBtn = null;
     }
   };
   utter.onerror = () => {
+    window.__platoActiveUtterance = null;
     if (activeSpeakBtn === btn) {
-      resetSpeakBtn(btn);
+      setSpeakBtnState(btn, false, "Listen");
       activeSpeakBtn = null;
     }
-    showToast("Audio playback blocked in preview. Open http://127.0.0.1:8000 in Chrome/Edge for voice playback.", 4200);
+    showToast("Audio playback blocked in preview. Open http://127.0.0.1:8000 in Chrome/Edge.", 4200);
   };
 
   window.speechSynthesis.speak(utter);
-  if (!voices.length) {
-    showToast("Reading aloud (if muted in IDE preview, open in Chrome/Edge)");
-  } else {
+  showToast("Reading answer aloud via browser voice...");
+}
+
+export async function speakText(text, btn = null) {
+  const wasSame = Boolean(btn && activeSpeakBtn === btn);
+  stopAllPlayback();
+  if (wasSame) {
+    showToast("Stopped reading aloud");
+    return;
+  }
+
+  const clean = text
+    .replace(/```[\s\S]*?```/g, " code block omitted. ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[#*`$>|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!clean) return;
+
+  activeSpeakBtn = btn;
+  setSpeakBtnState(btn, true, "Stop");
+
+  const controller = new AbortController();
+  activeTtsAbort = controller;
+  const audio = new Audio();
+  activeAudio = audio;
+
+  showToast("Preparing voice playback...");
+  try {
+    const blob = await apiAudioBlob("/api/chat/tts", { text: clean.slice(0, 1800) }, controller.signal);
+    if (controller.signal.aborted || activeAudio !== audio) return;
+
+    const url = URL.createObjectURL(blob);
+    activeAudioUrl = url;
+    audio.src = url;
+
+    audio.onended = () => {
+      if (activeAudio === audio) {
+        stopAllPlayback();
+      }
+    };
+    audio.onerror = () => {
+      if (activeAudio === audio) {
+        stopAllPlayback();
+        showToast("Audio playback failed in this browser preview.", 3800);
+      }
+    };
+
+    await audio.play();
     showToast("Reading answer aloud (click Stop to pause)");
+  } catch (err) {
+    if (err?.name === "AbortError") return;
+    if (activeAudio === audio) {
+      activeAudio = null;
+    }
+    if (activeTtsAbort === controller) {
+      activeTtsAbort = null;
+    }
+    // Fallback to browser synthesis (useful when offline or if audio.play() fails)
+    speakViaBrowserSynthesis(clean, btn);
   }
 }
 

@@ -9,7 +9,7 @@ from typing import Any, AsyncIterator, Dict, List, Optional
 
 import aiohttp
 from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.responses import PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
 from backend.config.settings import settings
@@ -319,6 +319,38 @@ async def stream_chat(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+class TTSRequest(BaseModel):
+    text: str
+
+
+@router.post("/tts")
+async def synthesize_speech(
+    body: TTSRequest,
+    _: dict = Depends(get_current_user),
+) -> Response:
+    """Free neural text-to-speech via Microsoft Edge Read-Aloud (zero API keys)."""
+    clean_text = body.text.strip()
+    if not clean_text:
+        raise HTTPException(status_code=400, detail="Text for read-aloud cannot be empty.")
+
+    try:
+        import edge_tts  # type: ignore
+
+        communicate = edge_tts.Communicate(clean_text[:1800], "en-US-AriaNeural")
+        chunks = [
+            chunk["data"]
+            async for chunk in communicate.stream()
+            if chunk.get("type") == "audio" and chunk.get("data")
+        ]
+        audio_bytes = b"".join(chunks)
+        if not audio_bytes:
+            raise RuntimeError("Empty TTS audio stream")
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Cloud TTS unavailable: {exc}") from exc
+
+    return Response(content=audio_bytes, media_type="audio/mpeg")
 
 
 @router.post("/transcribe")

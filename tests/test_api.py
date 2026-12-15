@@ -315,6 +315,13 @@ class ScholariumE2ETests(unittest.TestCase):
         self.assertIn("Current Date (UTC):", prompt)
         self.assertIn("Do NOT say 'I do not have access to real-time information'", prompt)
 
+        empty_tts = requests.post(
+            f"{self.base_url}/api/chat/tts",
+            json={"text": "   "},
+            timeout=5,
+        )
+        self.assertEqual(empty_tts.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
