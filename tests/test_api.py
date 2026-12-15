@@ -277,6 +277,44 @@ class ScholariumE2ETests(unittest.TestCase):
         finally:
             object.__setattr__(settings, "demo_access_code", original)
 
+    def test_web_search_relevance_filter_and_live_prompt_grounding(self) -> None:
+        from backend.services.prompt_router import build_system_prompt
+        from backend.services.web_search_service import _is_news_query, _is_relevant_result
+
+        query = "The latest news about Narendra Modi visit to Canada"
+        self.assertTrue(_is_news_query(query))
+        self.assertFalse(
+            _is_relevant_result(
+                query,
+                "Top games tagged Porn - itch.io",
+                "Explore indie games on itch.io",
+                "https://itch.io/games",
+            )
+        )
+        self.assertTrue(
+            _is_relevant_result(
+                query,
+                "PM Modi arrives in Canada for official talks",
+                "Prime Minister Narendra Modi met Canadian leaders in Ottawa.",
+                "https://example.com/news",
+            )
+        )
+
+        prompt = build_system_prompt(
+            mode="deep",
+            citations=[
+                {
+                    "index": 1,
+                    "type": "news",
+                    "title": "PM Modi visits Canada",
+                    "url": "https://example.com/news",
+                    "snippet": "[Tue, 15 Dec 2026] Official visit updates.",
+                }
+            ],
+        )
+        self.assertIn("Current Date (UTC):", prompt)
+        self.assertIn("Do NOT say 'I do not have access to real-time information'", prompt)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
