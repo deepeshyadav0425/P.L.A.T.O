@@ -195,7 +195,7 @@ class ScholariumE2ETests(unittest.TestCase):
         from backend.config.settings import settings
 
         original = settings.demo_access_code
-        object.__setattr__(settings, "demo_access_code", "PROJECT2026")
+        object.__setattr__(settings, "demo_access_code", "TEST_CODE_123")
         try:
             # Missing passcode -> 403
             denied = requests.post(
@@ -216,7 +216,7 @@ class ScholariumE2ETests(unittest.TestCase):
             # Valid passcode -> 200
             good_verify = requests.post(
                 f"{self.base_url}/api/auth/verify-passcode",
-                json={"code": "PROJECT2026"},
+                json={"code": "TEST_CODE_123"},
                 timeout=5,
             )
             self.assertEqual(good_verify.status_code, 200)
@@ -224,7 +224,7 @@ class ScholariumE2ETests(unittest.TestCase):
 
             allowed = requests.post(
                 f"{self.base_url}/api/chat/stream",
-                headers={"X-Access-Code": "PROJECT2026"},
+                headers={"X-Access-Code": "TEST_CODE_123"},
                 json={"message": "xyznonexistentterm12345", "strict_pdf_only": True},
                 timeout=5,
             )
